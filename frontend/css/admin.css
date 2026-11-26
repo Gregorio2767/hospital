@@ -1,0 +1,206 @@
+
+/* ==================================
+   HOSPITAL INOVA SAÚDE
+   CADASTRO DE USUÁRIOS
+================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* PAINEL PRINCIPAL */
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    margin: auto;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 15px 35px rgba(0,0,0,.25);
+    border-top: 6px solid #1976d2;
+}
+
+/* LINK VOLTAR */
+
+.container a {
+    display: inline-block;
+    color: #1976d2 !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 20px !important;
+    transition: .3s;
+}
+
+.container a:hover {
+    color: #0d4f7c !important;
+    transform: translateX(-4px);
+}
+
+/* BOTÃO ALMOXARIFADO */
+
+.btn-almoxarifadoo {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 25px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #0d4f7c, #1976d2);
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn-almoxarifadoo:hover {
+    background: linear-gradient(90deg, #083b60, #1565c0);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(25,118,210,.25);
+}
+
+/* TÍTULOS */
+
+h2 {
+    text-align: center;
+    color: #0d4f7c;
+    margin-bottom: 30px;
+    font-size: 30px;
+}
+
+h3 {
+    color: #0d4f7c;
+    margin: 25px 0 15px;
+    font-size: 21px;
+}
+
+/* FORMULÁRIO */
+
+#formUsuario {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#formUsuario input,
+#formUsuario select {
+    width: 100%;
+    padding: 15px;
+    margin: 0;
+    border: 1px solid #d6d6d6;
+    border-radius: 10px;
+    background: #f8fbfd;
+    color: #333;
+    font-size: 16px;
+    outline: none;
+    transition: .3s;
+}
+
+#formUsuario input::placeholder {
+    color: #777;
+}
+
+#formUsuario select {
+    cursor: pointer;
+}
+
+#formUsuario input:focus,
+#formUsuario select:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 8px rgba(25,118,210,.25);
+    background: #fff;
+}
+
+/* BOTÃO CADASTRAR */
+
+#formUsuario button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #1976d2, #42a5f5);
+    color: #fff;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+#formUsuario button:hover {
+    background: linear-gradient(90deg, #0d5eaa, #1976d2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(25,118,210,.25);
+}
+
+/* DIVISÓRIA */
+
+hr {
+    margin: 30px 0 !important;
+    border: none !important;
+    border-top: 2px solid #dce5eb !important;
+}
+
+/* LISTA DE USUÁRIOS */
+
+#listaUsuarios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+}
+
+#listaUsuarios .card {
+    background: #f8fbfd;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.10);
+    border-left: 5px solid #1976d2;
+    color: #555;
+    font-size: 15px;
+    line-height: 1.8;
+    transition: .3s;
+}
+
+#listaUsuarios .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.15);
+    background: #edf6fd;
+}
+
+#listaUsuarios .card b {
+    color: #0d4f7c;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width: 768px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .container {
+        padding: 22px;
+    }
+
+    h2 {
+        font-size: 25px;
+    }
+
+    #listaUsuarios {
+        grid-template-columns: 1fr;
+    }
+}

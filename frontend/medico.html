@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="css/medico.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🩺 Painel Médico</h2>
+
+  <div id="triagens"></div>
+
+  <hr>
+
+  <h3>Consulta</h3>
+
+  <input id="paciente" placeholder="Paciente" readonly>
+
+  <input id="diagnostico" placeholder="Diagnóstico">
+
+  <select id="medicacao">
+    <option value="">Selecione a medicação</option>
+  </select>
+
+  <textarea id="obs" placeholder="Observações"></textarea>
+
+  <button onclick="salvar()">Salvar</button>
+  <button onclick="vertv()">Ver TV</button>
+
+</div>
+
+<script>
+let triagensCarregadas = [];
+
+// Carregar triagens dos pacientes
+async function carregar() {
+  try {
+    const resposta = await fetch("/triagens");
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao carregar triagens.");
+    }
+
+    const data = await resposta.json();
+    triagensCarregadas = data;
+
+    const div = document.getElementById("triagens");
+    div.innerHTML = "";
+
+    data.forEach((t, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = t.nome || "Paciente";
+
+      const sintoma = document.createElement("p");
+      sintoma.textContent = "Sintoma: " + (t.sintoma || "Não informado");
+
+      const temperatura = document.createElement("p");
+      temperatura.textContent =
+        "Temperatura: " +
+        (t.temperatura ?? "Não informada") +
+        (t.temperatura != null ? "°C" : "");
+
+      const risco = document.createElement("p");
+      const etiqueta = document.createElement("span");
+      etiqueta.textContent = t.risco || "Não informado";
+      etiqueta.className = t.risco || "";
+      risco.appendChild(etiqueta);
+
+      const alergia = document.createElement("p");
+      alergia.textContent = "Alergia: " + (t.alergia || "Nenhuma");
+
+      const observacao = document.createElement("p");
+      observacao.textContent =
+        "Observação: " + (t.observacao || "Nenhuma");
+
+      const botao = document.createElement("button");
+      botao.textContent = "Atender";
+      botao.addEventListener("click", () => selecionar(index));
+
+      card.append(
+        titulo,
+        sintoma,
+        temperatura,
+        risco,
+        alergia,
+        observacao,
+        botao
+      );
+
+      div.appendChild(card);
+    });
+  } catch (erro) {
+    console.error("Erro ao carregar triagens:", erro);
+    alert("Não foi possível carregar as triagens. Verifique o servidor.");
+  }
+}
+
+// Selecionar paciente
+function selecionar(index) {
+  const t = triagensCarregadas[index];
+
+  if (!t) return;
+
+  document.getElementById("paciente").value = t.nome || "";
+  document.getElementById("obs").value = t.observacao || "";
+
+  if (t.alergia && t.alergia !== "Nenhuma") {
+    alert("⚠️ Paciente possui alergia: " + t.alergia);
+  }
+}
+
+// Carregar medicações
+async function carregarMedicacoes() {
+  const medicamentosPadrao = [
+    "Dipirona",
+    "Paracetamol",
+    "Ibuprofeno",
+    "Amoxicilina",
+    "Azitromicina",
+    "Loratadina",
+    "Omeprazol",
+    "Buscopan",
+    "Dramin",
+    "Soro fisiológico"
+  ];
+
+  try {
+    const resposta = await fetch("/lista-medicacoes");
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao carregar medicações.");
+    }
+
+    const data = await resposta.json();
+    const select = document.getElementById("medicacao");
+    const medicamentos = Array.isArray(data) ? data : [];
+    const opcoes = [...new Set([...medicamentosPadrao, ...medicamentos])];
+
+    select.innerHTML = '<option value="">Selecione a medicação</option>';
+    opcoes.forEach(med => {
+      const option = document.createElement("option");
+      option.value = med;
+      option.textContent = med;
+      select.appendChild(option);
+    });
+  } catch (erro) {
+    console.error("Erro ao carregar medicações:", erro);
+    const select = document.getElementById("medicacao");
+    select.innerHTML = '<option value="">Selecione a medicação</option>';
+    medicamentosPadrao.forEach(med => {
+      const option = document.createElement("option");
+      option.value = med;
+      option.textContent = med;
+      select.appendChild(option);
+    });
+  }
+}
+
+// Salvar consulta
+async function salvar() {
+  const paciente = document.getElementById("paciente").value;
+  const diagnostico = document.getElementById("diagnostico").value;
+  const medicacao = document.getElementById("medicacao").value;
+  const obs = document.getElementById("obs").value;
+
+  if (!paciente) {
+    alert("Selecione um paciente clicando em Atender.");
+    return;
+  }
+
+  if (!medicacao) {
+    alert("Selecione uma medicação.");
+    return;
+  }
+
+  try {
+    const resposta = await fetch("/consulta", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        paciente,
+        diagnostico,
+        medicacao,
+        obs
+      })
+    });
+
+    const resultado = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(resultado.mensagem || "Não foi possível salvar a consulta.");
+    }
+
+    alert(resultado.mensagem || "Consulta salva com sucesso!");
+
+    document.getElementById("diagnostico").value = "";
+    document.getElementById("medicacao").value = "";
+    document.getElementById("obs").value = "";
+    document.getElementById("paciente").value = "";
+    await carregarMedicacoes();
+  } catch (erro) {
+    console.error("Erro ao salvar consulta:", erro);
+    alert(erro.message || "Erro ao salvar. Verifique o servidor.");
+  }
+}
+
+// ABRIR A TV
+function vertv() {
+  const janela = window.open("/tv.html", "_blank");
+
+  if (!janela) {
+    alert("O navegador bloqueou a abertura da TV. Permita pop-ups para este site.");
+  }
+}
+
+// Inicializar painel
+carregar();
+carregarMedicacoes();
+</script>
+
+</body>
+</html>

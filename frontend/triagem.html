@@ -1,0 +1,1080 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triagem | Hospital Inova Saúde</title>
+
+<style>
+:root {
+    --navy: #123447;
+    --blue: #176b91;
+    --cyan: #20a5b8;
+    --text: #203446;
+    --muted: #718096;
+    --green: #168544;
+    --red: #d93649;
+    --yellow: #b87a08;
+    --border: #e0e9f1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 18px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at top left, #285363, transparent 45%),
+        linear-gradient(135deg, #0c2029, #1c3540);
+}
+
+.container {
+    max-width: 1180px;
+    margin: auto;
+    padding: 30px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 24px 70px #0003;
+}
+
+.brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.brand img {
+    width: 100px;
+    height: 105px;
+    object-fit: contain;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.heading-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: #e4f5f8;
+    font-size: 28px;
+}
+
+h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(25px, 4vw, 34px);
+}
+
+.subtitle {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+    transform: none;
+}
+
+.tv-button {
+    background: linear-gradient(120deg, var(--blue), var(--cyan));
+}
+
+.panel {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: #f5f8fc;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 21px;
+}
+
+.counter {
+    padding: 7px 12px;
+    border-radius: 30px;
+    background: #e4eef8;
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-bottom: 20px;
+    color: #58697b;
+    font-size: 13px;
+}
+
+.triage-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-wide {
+    grid-column: span 2;
+}
+
+.field-full {
+    grid-column: 1 / -1;
+}
+
+.field label {
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cfdbe6;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.field textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px #20a5b818;
+}
+
+.field input:invalid:not(:placeholder-shown) {
+    border-color: var(--red);
+}
+
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.submit-button {
+    min-width: 230px;
+    background: linear-gradient(120deg, #176b91, #20a5b8);
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.patient-list {
+    display: grid;
+    gap: 12px;
+}
+
+.patient {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    padding: 19px;
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 5px solid #94a3b8;
+    border-radius: 13px;
+    box-shadow: 0 3px 10px #142b3d08;
+}
+
+.risk-red { border-left-color: var(--red); }
+.risk-yellow { border-left-color: var(--yellow); }
+.risk-green { border-left-color: var(--green); }
+
+.patient-name {
+    margin: 0 0 9px;
+    color: var(--navy);
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.patient-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.patient-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.patient-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.called-badge {
+    color: var(--blue);
+    background: #e8f3f8;
+}
+
+.risk-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.risk-red .risk-badge {
+    color: #b42332;
+    background: #ffe5e8;
+}
+
+.risk-yellow .risk-badge {
+    color: #8b5a00;
+    background: #fff1cc;
+}
+
+.risk-green .risk-badge {
+    color: #116b36;
+    background: #dcf8e6;
+}
+
+.call-button {
+    min-width: 185px;
+    background: var(--green);
+}
+
+.risk-red .call-button { background: var(--red); }
+.risk-yellow .call-button { background: var(--yellow); }
+
+.status, .empty {
+    padding: 25px 12px;
+    text-align: center;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.error {
+    color: #b42332;
+}
+
+.footer {
+    padding-top: 22px;
+    text-align: center;
+    color: #8795a5;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 20px 14px;
+        border-radius: 17px;
+    }
+
+    header {
+        align-items: stretch;
+    }
+
+    .tv-button {
+        width: 100%;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .triage-form {
+        grid-template-columns: 1fr;
+        padding: 14px;
+    }
+
+    .field-wide,
+    .field-full {
+        grid-column: 1;
+    }
+
+    .form-actions,
+    .submit-button {
+        width: 100%;
+    }
+
+    .patient {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .call-button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <div class="brand">
+        <img src="logo.png" alt="Hospital Inova Saúde"
+             onerror="this.style.display='none'">
+    </div>
+
+    <header>
+        <div class="heading">
+            <div class="heading-icon">🩺</div>
+            <div>
+                <h1>Triagem</h1>
+                <p class="subtitle">Gerenciamento e chamada de pacientes</p>
+            </div>
+        </div>
+
+        <button class="tv-button" id="openTV">
+            📺 Abrir tela da TV
+        </button>
+    </header>
+
+    <section class="panel">
+
+        <div class="panel-header">
+            <h2>Nova triagem</h2>
+        </div>
+
+        <form id="triageForm" class="triage-form">
+
+            <div class="field field-wide">
+                <label for="nome">Nome do paciente *</label>
+                <input id="nome" name="nome" autocomplete="name" required>
+            </div>
+
+            <div class="field">
+                <label for="cpf">CPF *</label>
+                <input
+                    id="cpf"
+                    name="cpf"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="14"
+                    placeholder="000.000.000-00"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="dataNascimento">Data de nascimento</label>
+                <input id="dataNascimento" name="dataNascimento" type="date">
+            </div>
+
+            <div class="field">
+                <label for="sexo">Sexo</label>
+                <select id="sexo" name="sexo">
+                    <option value="">Selecione</option>
+                    <option>Feminino</option>
+                    <option>Masculino</option>
+                    <option>Outro</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="responsavel">Responsável</label>
+                <input id="responsavel" name="responsavel">
+            </div>
+
+            <div class="field">
+                <label for="estadoCivil">Estado civil</label>
+                <select id="estadoCivil" name="estadoCivil">
+                    <option value="">Selecione</option>
+                    <option>Solteiro(a)</option>
+                    <option>Casado(a)</option>
+                    <option>Divorciado(a)</option>
+                    <option>Viúvo(a)</option>
+                </select>
+            </div>
+
+            <div class="field field-wide">
+                <label for="endereco">Endereço</label>
+                <input id="endereco" name="endereco">
+            </div>
+
+            <div class="field">
+                <label for="telefone">Telefone</label>
+                <input id="telefone" name="telefone" type="tel">
+            </div>
+
+            <div class="field">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email">
+            </div>
+
+            <div class="field">
+                <label for="contatoEmergencia">Contato de emergência</label>
+                <input id="contatoEmergencia" name="contatoEmergencia">
+            </div>
+
+            <div class="field">
+                <label for="temperatura">Temperatura (°C)</label>
+                <input id="temperatura" name="temperatura"
+                       type="number" step="0.1" min="30" max="45">
+            </div>
+
+            <div class="field field-wide">
+                <label for="sintomas">Sintomas *</label>
+                <textarea id="sintomas" name="sintomas" required></textarea>
+            </div>
+
+            <div class="field field-wide">
+                <label for="alergia">Alergia</label>
+                <input id="alergia" name="alergia"
+                       placeholder="Nenhuma ou informe a alergia">
+            </div>
+
+            <div class="field field-full">
+                <label for="observacao">Observações</label>
+                <textarea id="observacao" name="observacao"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="submit-button" type="submit" id="submitTriage">
+                    📩 Enviar para o médico
+                </button>
+            </div>
+
+        </form>
+
+        <div class="panel-header">
+            <h2>Pacientes cadastrados</h2>
+            <span class="counter" id="counter">0 pacientes</span>
+        </div>
+
+        <div class="legend">
+            <span><i class="dot" style="background:#d93649"></i> Vermelho</span>
+            <span><i class="dot" style="background:#e6a020"></i> Amarelo</span>
+            <span><i class="dot" style="background:#168544"></i> Verde</span>
+        </div>
+
+        <div id="patientList" class="patient-list" aria-live="polite">
+            <div class="status">Carregando pacientes...</div>
+        </div>
+
+        <div id="message" class="status" role="status"></div>
+
+    </section>
+
+    <footer class="footer">
+        © 2026 Hospital Inova Saúde
+    </footer>
+
+</main>
+
+<script>
+
+const API = window.location.origin;
+
+const patientList = document.getElementById("patientList");
+const counter = document.getElementById("counter");
+const message = document.getElementById("message");
+const campoCPF = document.getElementById("cpf");
+
+let pacientes = [];
+
+/* =================================
+   MÁSCARA AUTOMÁTICA DO CPF
+================================= */
+
+function formatarCPF(valor) {
+
+    const numeros = valor.replace(/\D/g, "").slice(0, 11);
+
+    return numeros
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+
+/* =================================
+   VALIDAÇÃO DO CPF
+================================= */
+
+function validarCPF(valor) {
+
+    const cpf = valor.replace(/\D/g, "");
+
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) {
+        return false;
+    }
+
+    let soma = 0;
+
+    for (let i = 0; i < 9; i++) {
+        soma += Number(cpf[i]) * (10 - i);
+    }
+
+    let resto = (soma * 10) % 11;
+
+    if (resto === 10) resto = 0;
+
+    if (resto !== Number(cpf[9])) {
+        return false;
+    }
+
+    soma = 0;
+
+    for (let i = 0; i < 10; i++) {
+        soma += Number(cpf[i]) * (11 - i);
+    }
+
+    resto = (soma * 10) % 11;
+
+    if (resto === 10) resto = 0;
+
+    return resto === Number(cpf[10]);
+}
+
+/* =================================
+   EVENTOS DO CAMPO CPF
+================================= */
+
+campoCPF.addEventListener("input", () => {
+
+    campoCPF.value = formatarCPF(campoCPF.value);
+
+    campoCPF.setCustomValidity("");
+});
+
+campoCPF.addEventListener("blur", () => {
+
+    if (campoCPF.value.trim() && !validarCPF(campoCPF.value)) {
+
+        campoCPF.setCustomValidity("Digite um CPF válido.");
+
+    } else {
+
+        campoCPF.setCustomValidity("");
+    }
+});
+
+/* =================================
+   DADOS DOS PACIENTES
+================================= */
+
+function nomeDoPaciente(item) {
+
+    if (typeof item.paciente === "string") {
+        return item.nome || item.paciente;
+    }
+
+    return item.nome ||
+        item.paciente?.nome ||
+        item.nomePaciente ||
+        "Paciente sem nome";
+}
+
+function riscoDoPaciente(item) {
+
+    return item.risco ||
+        item.prioridade ||
+        item.classificacao ||
+        item.resultado ||
+        "verde";
+}
+
+function normalizarRisco(valor) {
+
+    const risco = String(valor).toLowerCase();
+
+    if (risco.includes("vermelho") || risco.includes("alto")) {
+        return "red";
+    }
+
+    if (risco.includes("amarelo") || risco.includes("moderado")) {
+        return "yellow";
+    }
+
+    return "green";
+}
+
+function formatarData(valor) {
+
+    if (!valor) return "";
+
+    const data = new Date(valor);
+
+    if (Number.isNaN(data.getTime())) return "";
+
+    return data.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function ordenarPorPrioridade(lista) {
+
+    const peso = { red: 0, yellow: 1, green: 2 };
+
+    return [...lista].sort((a, b) => {
+
+        const riscoA = peso[normalizarRisco(riscoDoPaciente(a))];
+        const riscoB = peso[normalizarRisco(riscoDoPaciente(b))];
+
+        if (riscoA !== riscoB) return riscoA - riscoB;
+
+        const dataA = new Date(a.dataTriagem || a.createdAt || 0).getTime();
+        const dataB = new Date(b.dataTriagem || b.createdAt || 0).getTime();
+
+        return dataA - dataB;
+    });
+}
+
+function mostrarMensagem(texto, erro = false) {
+
+    message.textContent = texto;
+    message.className = erro ? "status error" : "status";
+}
+
+/* =================================
+   MOSTRAR PACIENTES
+================================= */
+
+function renderizarPacientes() {
+
+    counter.textContent =
+        `${pacientes.length} ${
+            pacientes.length === 1 ? "paciente" : "pacientes"
+        }`;
+
+    patientList.replaceChildren();
+
+    if (pacientes.length === 0) {
+
+        const vazio = document.createElement("div");
+
+        vazio.className = "empty";
+
+        vazio.textContent =
+            "🩺 Nenhum paciente na fila. Cadastre e realize uma triagem para continuar.";
+
+        patientList.appendChild(vazio);
+
+        return;
+    }
+
+    ordenarPorPrioridade(pacientes).forEach(item => {
+
+        const nome = nomeDoPaciente(item);
+        const risco = riscoDoPaciente(item);
+        const classe = normalizarRisco(risco);
+
+        const card = document.createElement("article");
+        card.className = `patient risk-${classe}`;
+
+        const informacoes = document.createElement("div");
+
+        const titulo = document.createElement("h3");
+        titulo.className = "patient-name";
+        titulo.textContent = nome;
+
+        const detalhes = document.createElement("div");
+        detalhes.className = "patient-details";
+
+        const badge = document.createElement("span");
+        badge.className = "risk-badge";
+        badge.textContent = `Risco ${risco}`;
+
+        detalhes.appendChild(badge);
+
+        if (String(item.status || "").toLowerCase() === "chamado") {
+
+            const chamado = document.createElement("span");
+
+            chamado.className = "risk-badge called-badge";
+            chamado.textContent = "Já chamado";
+
+            detalhes.appendChild(chamado);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "patient-meta";
+
+        const temperatura = item.temperatura ?? item.temp;
+
+        if (temperatura !== undefined &&
+            temperatura !== null &&
+            String(temperatura).trim() !== "") {
+
+            const temp = document.createElement("span");
+
+            temp.textContent = `🌡️ ${temperatura}°C`;
+
+            meta.appendChild(temp);
+        }
+
+        const sintoma = item.sintoma ?? item.sintomas;
+
+        if (sintoma) {
+
+            const sintomaTexto = document.createElement("span");
+
+            sintomaTexto.textContent = `Sintoma: ${sintoma}`;
+
+            meta.appendChild(sintomaTexto);
+        }
+
+        const horario = formatarData(item.dataTriagem || item.createdAt);
+
+        if (horario) {
+
+            const entrada = document.createElement("span");
+
+            entrada.textContent = `Entrada: ${horario}`;
+
+            meta.appendChild(entrada);
+        }
+
+        informacoes.append(titulo, detalhes, meta);
+
+        const botao = document.createElement("button");
+
+        botao.className = "call-button";
+        botao.textContent = "📢 Chamar na TV";
+
+        botao.addEventListener("click", () => {
+            chamarNaTV(item, botao);
+        });
+
+        card.append(informacoes, botao);
+
+        patientList.appendChild(card);
+    });
+}
+
+/* =================================
+   CARREGAR PACIENTES
+================================= */
+
+async function carregarPacientes() {
+
+    try {
+
+        const resposta = await fetch(`${API}/triagens`, {
+            cache: "no-store"
+        });
+
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        pacientes = Array.isArray(dados)
+            ? dados
+            : Array.isArray(dados.triagens)
+                ? dados.triagens
+                : [];
+
+        renderizarPacientes();
+
+        mostrarMensagem("");
+
+    } catch (erro) {
+
+        patientList.replaceChildren();
+
+        const aviso = document.createElement("div");
+
+        aviso.className = "empty";
+        aviso.textContent = "Não foi possível carregar os pacientes.";
+
+        patientList.appendChild(aviso);
+
+        mostrarMensagem(
+            "Verifique o servidor e a rota GET /triagens.",
+            true
+        );
+
+        console.error("Erro ao carregar pacientes:", erro);
+    }
+}
+
+/* =================================
+   CHAMAR PACIENTE NA TV
+================================= */
+
+async function chamarNaTV(item, botao) {
+
+    botao.disabled = true;
+    botao.textContent = "Chamando...";
+
+    try {
+
+        const resposta = await fetch(`${API}/tv/chamar`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                paciente: nomeDoPaciente(item),
+                risco: riscoDoPaciente(item),
+                triagemId: item.id,
+                localTipo: "GUICHÊ",
+                localNumero: "1"
+
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(dados.mensagem || "Falha ao chamar paciente.");
+        }
+
+        mostrarMensagem(
+            `Paciente ${nomeDoPaciente(item)} chamado na TV com sucesso.`
+        );
+
+    } catch (erro) {
+
+        mostrarMensagem(
+            `Erro ao chamar o paciente: ${erro.message}`,
+            true
+        );
+
+        console.error(erro);
+
+    } finally {
+
+        botao.disabled = false;
+        botao.textContent = "📢 Chamar na TV";
+    }
+}
+
+/* =================================
+   ABRIR TELA DA TV
+================================= */
+
+document.getElementById("openTV").addEventListener("click", () => {
+
+    window.open(`${API}/tv.html`, "telaTV");
+
+});
+
+/* =================================
+   CADASTRAR NOVA TRIAGEM
+================================= */
+
+document.getElementById("triageForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const botao = document.getElementById("submitTriage");
+
+    const dados = Object.fromEntries(
+        new FormData(form).entries()
+    );
+
+    // VALIDAR CPF ANTES DE CADASTRAR
+
+    if (!validarCPF(dados.cpf || "")) {
+
+        campoCPF.setCustomValidity(
+            "CPF inválido. Confira os 11 números digitados."
+        );
+
+        campoCPF.reportValidity();
+        campoCPF.focus();
+
+        mostrarMensagem(
+            "Não foi possível cadastrar: informe um CPF válido.",
+            true
+        );
+
+        return;
+    }
+
+    campoCPF.setCustomValidity("");
+
+    // ENVIAR CPF SOMENTE COM NÚMEROS
+
+    dados.cpf = dados.cpf.replace(/\D/g, "");
+
+    const temperatura = dados.temperatura
+        ? Number(dados.temperatura)
+        : null;
+
+    let risco = "verde";
+
+    if (temperatura !== null && temperatura >= 39) {
+
+        risco = "vermelho";
+
+    } else if (temperatura !== null && temperatura >= 38) {
+
+        risco = "amarelo";
+    }
+
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+
+    try {
+
+        const resposta = await fetch(`${API}/triagem`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                ...dados,
+                temperatura,
+                sintoma: dados.sintomas,
+                risco
+
+            })
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                resultado.mensagem || "Falha ao registrar a triagem."
+            );
+        }
+
+        form.reset();
+
+        mostrarMensagem(
+            "Paciente registrado e enviado para o médico."
+        );
+
+        await carregarPacientes();
+
+    } catch (erro) {
+
+        mostrarMensagem(
+            `Erro ao enviar para o médico: ${erro.message}`,
+            true
+        );
+
+        console.error(erro);
+
+    } finally {
+
+        botao.disabled = false;
+        botao.textContent = "📩 Enviar para o médico";
+    }
+
+});
+
+/* =================================
+   INICIALIZAÇÃO
+================================= */
+
+carregarPacientes();
+
+// Atualiza a lista a cada 5 segundos.
+
+setInterval(carregarPacientes, 5000);
+
+</script>
+
+</body>
+</html>
