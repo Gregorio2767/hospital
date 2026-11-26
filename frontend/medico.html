@@ -33,7 +33,8 @@
 
 <script>
 let triagensCarregadas = [];
-
+let triagemSelecionada = null;
+  
 // Carregar triagens dos pacientes
 async function carregar() {
   try {
@@ -106,6 +107,7 @@ function selecionar(index) {
 
   if (!t) return;
 
+  triagemSelecionada = t;
   document.getElementById("paciente").value = t.nome || "";
   document.getElementById("obs").value = t.observacao || "";
 
@@ -173,7 +175,7 @@ async function salvar() {
     return;
   }
 
-  if (!medicacao) {
+ if (!triagemSelecionada || !triagemSelecionada.id) {
     alert("Selecione uma medicação.");
     return;
   }
@@ -186,6 +188,7 @@ async function salvar() {
       },
       body: JSON.stringify({
         paciente,
+        triagemId: triagemSelecionada.id,
         diagnostico,
         medicacao,
         obs
