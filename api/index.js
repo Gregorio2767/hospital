@@ -107,7 +107,12 @@ app.post("/triagem", (req, res) => {
 // LISTAR TRIAGENS
 app.get("/triagens", (req, res) => {
   const db = readDB();
-  res.json(db.triagens);
+    const fila = db.triagens.filter(triagem =>
+    !["alta", "internado", "finalizado"].includes(
+      String(triagem.status || "").toLowerCase()
+    )
+  );
+  res.json(fila);
 });
 
 app.get("/lista-medicacoes", (req, res) => {
@@ -260,6 +265,7 @@ app.post("/consulta", (req, res) => {
   const consulta = {
     id: Date.now(),
     paciente,
+    triagemId: req.body.triagemId || req.body.idTriagem,
     diagnostico: req.body.diagnostico,
     medicacao,
     obs: req.body.obs,
@@ -269,6 +275,16 @@ app.post("/consulta", (req, res) => {
   db.consultas.push(consulta);
   writeDB(db);
 
+   const triagemId = req.body.triagemId || req.body.idTriagem;
+  const triagem = db.triagens.find(item =>
+    triagemId && String(item.id) === String(triagemId)
+  );
+
+  if (triagem) {
+    triagem.status = "finalizado";
+  } 
+  writeDB(db);
+  
   res.status(201).json({
     mensagem: "Consulta salva com sucesso.",
     consulta,
