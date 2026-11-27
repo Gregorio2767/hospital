@@ -463,7 +463,7 @@ app.post("/consulta", (req, res) => {
       );
 
       if (triagem) {
-        triagem.status = dados.status || "finalizado";
+        triagem.status = "finalizado";
       }
     }
 
