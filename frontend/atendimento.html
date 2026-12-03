@@ -8,10 +8,21 @@
 
 <input id="nome" placeholder="Nome completo">
 <input id="cpf" placeholder="CPF" inputmode="numeric" maxlength="14">
-<input id="datadenascimento" placeholder="Data de nascimento">
-<input id="sexo" placeholder="Sexo">
+<input id="datadenascimento" placeholder="Data de nascimento" type="date">
+<select id="sexo">
+  <option value="">Sexo</option>
+  <option>Feminino</option>
+  <option>Masculino</option>
+  <option>Outro</option>
+</select>
 <input id="responsavel" placeholder="Responsável">
-<input id="estadocivil" placeholder="Estado civil">
+<select id="estadocivil">
+  <option value="">Estado civil</option>
+  <option>Solteiro(a)</option>
+  <option>Casado(a)</option>
+  <option>Divorciado(a)</option>
+  <option>Viúvo(a)</option>
+</select>
 <input id="endereco" placeholder="Endereço">
 <input id="telefone" placeholder="Telefone">
 <input id="email" placeholder="E-mail" type="email">
@@ -69,14 +80,14 @@ function cadastrar() {
     const dados = {
         nome: document.getElementById("nome").value.trim(),
         cpf,
-        datadenascimento: document.getElementById("datadenascimento").value.trim(),
+        dataNascimento: document.getElementById("datadenascimento").value,
         sexo: document.getElementById("sexo").value.trim(),
         responsavel: document.getElementById("responsavel").value.trim(),
-        estadocivil: document.getElementById("estadocivil").value.trim(),
+        estadoCivil: document.getElementById("estadocivil").value,
         endereco: document.getElementById("endereco").value.trim(),
         telefone: document.getElementById("telefone").value.trim(),
         email: document.getElementById("email").value.trim(),
-        contatodeemergencia: document.getElementById("contatodeemergencia").value.trim(),
+        contatoEmergencia: document.getElementById("contatodeemergencia").value.trim(),
         tipo: document.getElementById("tipo").value
     };
 
@@ -105,10 +116,13 @@ function cadastrar() {
         }
         return resultado;
     })
-    .then(() => {
-        alert("Paciente cadastrado com sucesso!");
+    .then(resultado => {
+        const paciente = resultado.paciente || resultado;
+        sessionStorage.setItem("pacienteParaTriagem", JSON.stringify(paciente));
         document.querySelectorAll(".container input:not([type='file'])").forEach(input => input.value = "");
+        document.querySelectorAll(".container select").forEach(select => select.selectedIndex = 0);
         document.getElementById("tipo").selectedIndex = 0;
+        alert("Paciente cadastrado. Continue preenchendo a triagem.");
         window.location.href = "triagem.html";
     })
     .catch(error => {
