@@ -115,27 +115,36 @@ app.post("/atendimento", (req, res) => {
 // TRIAGEM
 app.post("/triagem", (req, res) => {
   const db = readDB();
+  const dados = req.body;
 
-  let risco = req.body.risco;
+  let risco = dados.risco;
 
-  if (req.body.temperatura >= 39) {
+  if (Number(dados.temperatura) >= 39) {
     risco = "vermelho";
-  } else if (req.body.temperatura >= 38) {
+  } else if (Number(dados.temperatura) >= 38) {
     risco = "amarelo";
   } else if (!risco) {
     risco = "verde";
   }
 
+  const cpf = String(dados.cpf || "").replace(/\D/g, "");
+  const paciente = db.pacientes.find(item =>
+    (dados.pacienteId && String(item.id) === String(dados.pacienteId)) ||
+    (cpf && String(item.cpf || "").replace(/\D/g, "") === cpf)
+  );
+
   const triagem = {
-    id: Date.now(),
-    nome: req.body.nome,
-    sintoma: req.body.sintoma,
-    temperatura: req.body.temperatura,
-    alergia: req.body.alergia,
-    observacao: req.body.observacao,
+    ...dados,
+    id: String(Date.now()),
+    pacienteId: paciente ? paciente.id : (dados.pacienteId || null),
+    nome: paciente ? paciente.nome : dados.nome,
+    sintoma: dados.sintoma || dados.sintomas,
+    temperatura: dados.temperatura,
+    alergia: dados.alergia,
+    observacao: dados.observacao,
     risco,
     status: "aguardando_medico",
-    createdAt: new Date()
+    createdAt: new Date().toISOString()
   };
 
   db.triagens.push(triagem);
