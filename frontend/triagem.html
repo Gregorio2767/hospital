@@ -596,6 +596,7 @@ function preencherPacienteCadastrado() {
 
         campoCPF.value = formatarCPF(campoCPF.value);
         campoCPF.readOnly = true;
+        mostrarMensagem("Paciente cadastrado. Complete os dados da triagem.");
     } catch (erro) {
         console.error("Não foi possível carregar os dados do paciente cadastrado:", erro);
         sessionStorage.removeItem("pacienteParaTriagem");
