@@ -1,141 +1,282 @@
+
 <!DOCTYPE html>
-<html>
-<head><link rel="stylesheet" href="css/triagem.css"></head>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendimento - Hospital Inova Saúde</title>
+    <link rel="stylesheet" href="css/triagem.css">
+</head>
+
 <body>
+
 <div class="container">
-  <img src="logo.png" class="logo" alt="Logo">
-<h2>Atendimento</h2>
 
-<form id="formAtendimento">
-<input id="nome" placeholder="Nome completo">
-<input id="cpf" placeholder="CPF" inputmode="numeric" maxlength="14">
-<input id="datadenascimento" placeholder="Data de nascimento" type="date">
-<select id="sexo">
-  <option value="">Sexo</option>
-  <option>Feminino</option>
-  <option>Masculino</option>
-  <option>Outro</option>
-</select>
-<input id="responsavel" placeholder="Responsável">
-<select id="estadocivil">
-  <option value="">Estado civil</option>
-  <option>Solteiro(a)</option>
-  <option>Casado(a)</option>
-  <option>Divorciado(a)</option>
-  <option>Viúvo(a)</option>
-</select>
-<input id="endereco" placeholder="Endereço">
-<input id="telefone" placeholder="Telefone">
-<input id="email" placeholder="E-mail" type="email">
-<input id="contatodeemergencia" placeholder="Contato de emergência">
+    <img src="logo.png" class="logo" alt="Logo">
 
-<select id="tipo">
-  <option>Convenio</option>
-  <option>Particular</option>
-</select>
+    <h2>Atendimento</h2>
 
-<input type="file" id="foto">
+    <form id="formAtendimento">
 
-<button type="submit">Cadastrar</button>
-</form>
+        <input
+            id="nome"
+            placeholder="Nome completo"
+            required
+        >
+
+        <input
+            id="cpf"
+            placeholder="CPF"
+            inputmode="numeric"
+            maxlength="14"
+            required
+        >
+
+        <input
+            id="datadenascimento"
+            type="date"
+            required
+        >
+
+        <select id="sexo" required>
+            <option value="">Sexo</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Outro">Outro</option>
+        </select>
+
+        <input
+            id="responsavel"
+            placeholder="Responsável"
+        >
+
+        <select id="estadocivil">
+            <option value="">Estado civil</option>
+            <option>Solteiro(a)</option>
+            <option>Casado(a)</option>
+            <option>Divorciado(a)</option>
+            <option>Viúvo(a)</option>
+        </select>
+
+        <input
+            id="endereco"
+            placeholder="Endereço"
+        >
+
+        <input
+            id="telefone"
+            placeholder="Telefone"
+            inputmode="tel"
+        >
+
+        <input
+            id="email"
+            placeholder="E-mail"
+            type="email"
+        >
+
+        <input
+            id="contatodeemergencia"
+            placeholder="Contato de emergência"
+        >
+
+        <select id="tipo" required>
+            <option value="Convenio">Convênio</option>
+            <option value="Particular">Particular</option>
+        </select>
+
+        <input type="file" id="foto" accept="image/*">
+
+        <button type="submit" id="btnCadastrar">
+            Cadastrar e ir para Triagem
+        </button>
+
+    </form>
+
 </div>
 
 <script>
+
+// ELEMENTOS
 const cpfInput = document.getElementById("cpf");
+const form = document.getElementById("formAtendimento");
+const botao = document.getElementById("btnCadastrar");
 
-document.getElementById("formAtendimento").addEventListener("submit", event => {
-    event.preventDefault();
-    cadastrar();
-});
-
+// MÁSCARA DO CPF
 cpfInput.addEventListener("input", () => {
+
     let valor = cpfInput.value.replace(/\D/g, "").slice(0, 11);
+
     if (valor.length > 9) {
-        valor = valor.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+        valor = valor.replace(
+            /(\d{3})(\d{3})(\d{3})(\d{2})/,
+            "$1.$2.$3-$4"
+        );
     } else if (valor.length > 6) {
-        valor = valor.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+        valor = valor.replace(
+            /(\d{3})(\d{3})(\d{1,3})/,
+            "$1.$2.$3"
+        );
     } else if (valor.length > 3) {
-        valor = valor.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+        valor = valor.replace(
+            /(\d{3})(\d{1,3})/,
+            "$1.$2"
+        );
     }
+
     cpfInput.value = valor;
+
 });
 
+// VALIDAR CPF
 function cpfValido(cpf) {
-    if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) {
+
+    if (
+        !/^\d{11}$/.test(cpf) ||
+        /^(\d)\1{10}$/.test(cpf)
+    ) {
         return false;
     }
 
     let soma = 0;
+
     for (let i = 0; i < 9; i++) {
         soma += Number(cpf[i]) * (10 - i);
     }
+
     let digito = (soma * 10) % 11;
+
     if (digito === 10) digito = 0;
-    if (digito !== Number(cpf[9])) return false;
+
+    if (digito !== Number(cpf[9])) {
+        return false;
+    }
 
     soma = 0;
+
     for (let i = 0; i < 10; i++) {
         soma += Number(cpf[i]) * (11 - i);
     }
+
     digito = (soma * 10) % 11;
+
     if (digito === 10) digito = 0;
+
     return digito === Number(cpf[10]);
+
 }
 
-function cadastrar() {
+// CADASTRAR PACIENTE
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
     const cpf = cpfInput.value.replace(/\D/g, "");
+
     const dados = {
+
         nome: document.getElementById("nome").value.trim(),
-        cpf,
+
+        cpf: cpf,
+
         dataNascimento: document.getElementById("datadenascimento").value,
-        sexo: document.getElementById("sexo").value.trim(),
+
+        sexo: document.getElementById("sexo").value,
+
         responsavel: document.getElementById("responsavel").value.trim(),
+
         estadoCivil: document.getElementById("estadocivil").value,
+
         endereco: document.getElementById("endereco").value.trim(),
+
         telefone: document.getElementById("telefone").value.trim(),
+
         email: document.getElementById("email").value.trim(),
+
         contatoEmergencia: document.getElementById("contatodeemergencia").value.trim(),
+
         tipo: document.getElementById("tipo").value
+
     };
 
-    if (!dados.nome || !dados.cpf) {
-        alert("Preencha todos os campos antes de cadastrar.");
+    // VALIDAR CAMPOS
+    if (!dados.nome || !dados.cpf || !dados.dataNascimento || !dados.sexo) {
+
+        alert("Preencha os campos obrigatórios.");
+
         return;
+
     }
 
+    // VALIDAR CPF
     if (!cpfValido(dados.cpf)) {
-        alert("CPF inválido. Informe um CPF válido.");
+
+        alert("CPF inválido! Digite um CPF válido.");
+
         cpfInput.focus();
+
         return;
+
     }
 
-    fetch("/atendimento", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(dados)
-    })
-    .then(async response => {
+    // EVITAR CLIQUES DUPLICADOS
+    botao.disabled = true;
+    botao.textContent = "Cadastrando...";
+
+    try {
+
+        // ENVIAR PARA O SERVIDOR
+        const response = await fetch("/atendimento", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(dados)
+
+        });
+
         const resultado = await response.json();
+
         if (!response.ok) {
-            throw new Error(resultado.mensagem || "Não foi possível cadastrar o paciente.");
+
+            throw new Error(
+                resultado.mensagem || "Não foi possível cadastrar o paciente."
+            );
+
         }
-        return resultado;
-    })
-    .then(resultado => {
+
+        // RECUPERAR PACIENTE CADASTRADO
         const paciente = resultado.paciente || resultado;
-        sessionStorage.setItem("pacienteParaTriagem", JSON.stringify(paciente));
-        document.querySelectorAll(".container input:not([type='file'])").forEach(input => input.value = "");
-        document.querySelectorAll(".container select").forEach(select => select.selectedIndex = 0);
-        document.getElementById("tipo").selectedIndex = 0;
-        window.location.assign("/triagem.html");
-    })
-    .catch(error => {
-        console.error("Erro ao cadastrar paciente:", error);
-        alert(error.message || "Erro ao cadastrar o paciente.");
-    });
-}
+
+        // GUARDAR PARA A TRIAGEM
+        sessionStorage.setItem(
+            "pacienteParaTriagem",
+            JSON.stringify(paciente)
+        );
+
+        // MENSAGEM DE SUCESSO
+        alert("Paciente cadastrado com sucesso! Indo para a triagem.");
+
+        // REDIRECIONAR
+        window.location.href = "/triagem.html";
+
+    } catch (erro) {
+
+        console.error("Erro ao cadastrar:", erro);
+
+        alert(erro.message || "Erro ao conectar com o servidor.");
+
+        botao.disabled = false;
+        botao.textContent = "Cadastrar e ir para Triagem";
+
+    }
+
+});
+
 </script>
+
 </body>
 </html>
