@@ -73,6 +73,31 @@ function gerarId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function cpfValido(cpf) {
+  const somenteDigitos = String(cpf || "").replace(/\D/g, "");
+
+  if (!/^\d{11}$/.test(somenteDigitos) ||
+      /^(\d)\1{10}$/.test(somenteDigitos)) {
+    return false;
+  }
+
+  let soma = 0;
+  for (let i = 0; i < 9; i++) {
+    soma += Number(somenteDigitos[i]) * (10 - i);
+  }
+  let digito = (soma * 10) % 11;
+  if (digito === 10) digito = 0;
+  if (digito !== Number(somenteDigitos[9])) return false;
+
+  soma = 0;
+  for (let i = 0; i < 10; i++) {
+    soma += Number(somenteDigitos[i]) * (11 - i);
+  }
+  digito = (soma * 10) % 11;
+  if (digito === 10) digito = 0;
+  return digito === Number(somenteDigitos[10]);
+}
+
 // Normaliza a prioridade da triagem.
 function calcularRisco(dados) {
   const sintomas = (
@@ -166,21 +191,33 @@ app.post("/login", (req, res) => {
 // CADASTRO DE ATENDIMENTO.
 app.post("/atendimento", (req, res) => {
   try {
-    const { nome, cpf, tipo } = req.body;
+    const { nome, cpf, tipo, ...dadosComplementares } = req.body;
 
     if (!nome || !cpf) {
-      return res.status(400).json({
-        mensagem: "Nome e CPF são obrigatórios."
-      });
+      return res.status(400).json({ mensagem: "Nome e CPF são obrigatórios." });
+    }
+
+    if (!cpfValido(cpf)) {
+      return res.status(400).json({ mensagem: "CPF inválido. Informe um CPF válido." });
     }
 
     const db = readDB();
+    const cpfNormalizado = String(cpf).replace(/\D/g, "");
+    const pacienteExistente = db.pacientes.find(p =>
+      String(p.cpf || "").replace(/\D/g, "") === cpfNormalizado
+    );
+
+    if (pacienteExistente) {
+      return res.status(409).json({ mensagem: "CPF já cadastrado no sistema." });
+    }
 
     const paciente = {
       id: gerarId(),
       nome: String(nome).trim(),
-      cpf: String(cpf).trim(),
+      cpf: cpfNormalizado,
       tipo: tipo || "Particular",
+      ...dadosComplementares,
+      status: "triagem",
       dataCadastro: new Date().toISOString()
     };
 
