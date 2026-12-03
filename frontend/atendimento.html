@@ -122,7 +122,7 @@ function cadastrar() {
         document.querySelectorAll(".container input:not([type='file'])").forEach(input => input.value = "");
         document.querySelectorAll(".container select").forEach(select => select.selectedIndex = 0);
         document.getElementById("tipo").selectedIndex = 0;
-        window.location.href = "triagem.html";
+        window.location.assign("/triagem.html");
     })
     .catch(error => {
         console.error("Erro ao cadastrar paciente:", error);
