@@ -6,16 +6,16 @@
   <img src="logo.png" class="logo" alt="Logo">
 <h2>Atendimento</h2>
 
-<input id="nome" placeholder="Nome">
-<input id="cpf" placeholder="CPF">
-<input id="datadenascimento" placeholder="datadenascimento">
-<input id="sexo" placeholder="sexo">
-<input id="responsavel" placeholder="responsavel">
-<input id="estadocivil" placeholder="estadocivil">
-<input id="endereço" placeholder="endereço">
-<input id="telefone" placeholder="telefone">
-<input id="email" placeholder="email">
-<input id="contatodeemergencia" placeholder="contatodeemergencia">
+<input id="nome" placeholder="Nome completo">
+<input id="cpf" placeholder="CPF" inputmode="numeric" maxlength="14">
+<input id="datadenascimento" placeholder="Data de nascimento">
+<input id="sexo" placeholder="Sexo">
+<input id="responsavel" placeholder="Responsável">
+<input id="estadocivil" placeholder="Estado civil">
+<input id="endereco" placeholder="Endereço">
+<input id="telefone" placeholder="Telefone">
+<input id="email" placeholder="E-mail" type="email">
+<input id="contatodeemergencia" placeholder="Contato de emergência">
 
 <select id="tipo">
   <option>Convenio</option>
@@ -28,49 +28,92 @@
 </div>
 
 <script>
+const cpfInput = document.getElementById("cpf");
+
+cpfInput.addEventListener("input", () => {
+    let valor = cpfInput.value.replace(/\D/g, "").slice(0, 11);
+    if (valor.length > 9) {
+        valor = valor.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+    } else if (valor.length > 6) {
+        valor = valor.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+    } else if (valor.length > 3) {
+        valor = valor.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+    }
+    cpfInput.value = valor;
+});
+
+function cpfValido(cpf) {
+    if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) {
+        return false;
+    }
+
+    let soma = 0;
+    for (let i = 0; i < 9; i++) {
+        soma += Number(cpf[i]) * (10 - i);
+    }
+    let digito = (soma * 10) % 11;
+    if (digito === 10) digito = 0;
+    if (digito !== Number(cpf[9])) return false;
+
+    soma = 0;
+    for (let i = 0; i < 10; i++) {
+        soma += Number(cpf[i]) * (11 - i);
+    }
+    digito = (soma * 10) % 11;
+    if (digito === 10) digito = 0;
+    return digito === Number(cpf[10]);
+}
+
 function cadastrar() {
+    const cpf = cpfInput.value.replace(/\D/g, "");
+    const dados = {
+        nome: document.getElementById("nome").value.trim(),
+        cpf,
+        datadenascimento: document.getElementById("datadenascimento").value.trim(),
+        sexo: document.getElementById("sexo").value.trim(),
+        responsavel: document.getElementById("responsavel").value.trim(),
+        estadocivil: document.getElementById("estadocivil").value.trim(),
+        endereco: document.getElementById("endereco").value.trim(),
+        telefone: document.getElementById("telefone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        contatodeemergencia: document.getElementById("contatodeemergencia").value.trim(),
+        tipo: document.getElementById("tipo").value
+    };
 
-    const nome = document.getElementById("nome").value.trim();
-    const cpf = document.getElementById("cpf").value.trim();
-    const tipo = document.getElementById("tipo").value;
-    
-
-    if (
-        nome === "" ||
-        cpf === "" ||
-        tipo === "" ||
-        !foto
-    ) {
+    if (!dados.nome || !dados.cpf) {
         alert("Preencha todos os campos antes de cadastrar.");
         return;
     }
 
-    fetch("http://localhost:3000/atendimento", {
+    if (!cpfValido(dados.cpf)) {
+        alert("CPF inválido. Informe um CPF válido.");
+        cpfInput.focus();
+        return;
+    }
+
+    fetch("/atendimento", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-            nome,
-            cpf,
-            tipo
-        })
+        body: JSON.stringify(dados)
     })
-    .then(response => response.json())
+    .then(async response => {
+        const resultado = await response.json();
+        if (!response.ok) {
+            throw new Error(resultado.mensagem || "Não foi possível cadastrar o paciente.");
+        }
+        return resultado;
+    })
     .then(() => {
         alert("Paciente cadastrado com sucesso!");
-
-        // Limpa o formulário
-        document.getElementById("nome").value = "";
-        document.getElementById("cpf").value = "";
+        document.querySelectorAll(".container input:not([type='file'])").forEach(input => input.value = "");
         document.getElementById("tipo").selectedIndex = 0;
-       
-        // Redireciona para a triagem
         window.location.href = "triagem.html";
     })
     .catch(error => {
-        console.error(error);
-        alert("Erro ao cadastrar o paciente.");
+        console.error("Erro ao cadastrar paciente:", error);
+        alert(error.message || "Erro ao cadastrar o paciente.");
     });
 }
 </script>
