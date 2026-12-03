@@ -6,6 +6,7 @@
   <img src="logo.png" class="logo" alt="Logo">
 <h2>Atendimento</h2>
 
+<form id="formAtendimento">
 <input id="nome" placeholder="Nome completo">
 <input id="cpf" placeholder="CPF" inputmode="numeric" maxlength="14">
 <input id="datadenascimento" placeholder="Data de nascimento" type="date">
@@ -35,11 +36,17 @@
 
 <input type="file" id="foto">
 
-<button onclick="cadastrar()">Cadastrar</button>
+<button type="submit">Cadastrar</button>
+</form>
 </div>
 
 <script>
 const cpfInput = document.getElementById("cpf");
+
+document.getElementById("formAtendimento").addEventListener("submit", event => {
+    event.preventDefault();
+    cadastrar();
+});
 
 cpfInput.addEventListener("input", () => {
     let valor = cpfInput.value.replace(/\D/g, "").slice(0, 11);
