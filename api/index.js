@@ -35,6 +35,25 @@ function writeDB(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
+function cpfValido(cpf) {
+  const digitos = String(cpf || "").replace(/\D/g, "");
+  if (!/^\d{11}$/.test(digitos) || /^(\d)\1{10}$/.test(digitos)) {
+    return false;
+  }
+
+  let soma = 0;
+  for (let i = 0; i < 9; i++) soma += Number(digitos[i]) * (10 - i);
+  let digito = (soma * 10) % 11;
+  if (digito === 10) digito = 0;
+  if (digito !== Number(digitos[9])) return false;
+
+  soma = 0;
+  for (let i = 0; i < 10; i++) soma += Number(digitos[i]) * (11 - i);
+  digito = (soma * 10) % 11;
+  if (digito === 10) digito = 0;
+  return digito === Number(digitos[10]);
+}
+
 // LOGIN
 app.post("/login", (req, res) => {
   const db = readDB();
@@ -56,14 +75,35 @@ app.post("/login", (req, res) => {
 // ATENDIMENTO
 app.post("/atendimento", (req, res) => {
   const db = readDB();
+  const { nome, cpf, tipo, ...dadosComplementares } = req.body;
+
+  if (!String(nome || "").trim() || !String(cpf || "").trim()) {
+    return res.status(400).json({
+      mensagem: "Nome e CPF são obrigatórios."
+    });
+  }
+
+  if (!cpfValido(cpf)) {
+    return res.status(400).json({ mensagem: "CPF inválido. Informe um CPF válido." });
+  }
+
+  const cpfNormalizado = String(cpf).replace(/\D/g, "");
+  const pacienteExistente = db.pacientes.find(p =>
+    String(p.cpf || "").replace(/\D/g, "") === cpfNormalizado
+  );
+
+  if (pacienteExistente) {
+    return res.status(409).json({ mensagem: "CPF já cadastrado no sistema." });
+  }
 
   const paciente = {
-    id: Date.now(),
-    nome: req.body.nome,
-    cpf: req.body.cpf,
-    tipo: req.body.tipo,
+    id: String(Date.now()),
+    nome: String(nome || "").trim(),
+    cpf: cpfNormalizado,
+    tipo: tipo || "Particular",
+    ...dadosComplementares,
     status: "triagem",
-    createdAt: new Date()
+    createdAt: new Date().toISOString()
   };
 
   db.pacientes.push(paciente);
@@ -107,7 +147,7 @@ app.post("/triagem", (req, res) => {
 // LISTAR TRIAGENS
 app.get("/triagens", (req, res) => {
   const db = readDB();
-    const fila = db.triagens.filter(triagem =>
+  const fila = db.triagens.filter(triagem =>
     !["alta", "internado", "finalizado"].includes(
       String(triagem.status || "").toLowerCase()
     )
@@ -273,18 +313,18 @@ app.post("/consulta", (req, res) => {
   };
 
   db.consultas.push(consulta);
-  writeDB(db);
 
-   const triagemId = req.body.triagemId || req.body.idTriagem;
+  const triagemId = req.body.triagemId || req.body.idTriagem;
   const triagem = db.triagens.find(item =>
     triagemId && String(item.id) === String(triagemId)
   );
 
   if (triagem) {
     triagem.status = "finalizado";
-  } 
+  }
+
   writeDB(db);
-  
+
   res.status(201).json({
     mensagem: "Consulta salva com sucesso.",
     consulta,
