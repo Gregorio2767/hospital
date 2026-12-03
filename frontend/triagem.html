@@ -567,6 +567,40 @@ const message = document.getElementById("message");
 const campoCPF = document.getElementById("cpf");
 
 let pacientes = [];
+let pacienteEmTriagem = null;
+
+function preencherPacienteCadastrado() {
+    const pacienteSalvo = sessionStorage.getItem("pacienteParaTriagem");
+    if (!pacienteSalvo) return;
+
+    try {
+        const paciente = JSON.parse(pacienteSalvo);
+        pacienteEmTriagem = paciente;
+        const campos = {
+            nome: paciente.nome,
+            cpf: paciente.cpf,
+            dataNascimento: paciente.dataNascimento || paciente.datadenascimento,
+            sexo: paciente.sexo,
+            responsavel: paciente.responsavel,
+            estadoCivil: paciente.estadoCivil || paciente.estadocivil,
+            endereco: paciente.endereco,
+            telefone: paciente.telefone,
+            email: paciente.email,
+            contatoEmergencia: paciente.contatoEmergencia || paciente.contatodeemergencia
+        };
+
+        Object.entries(campos).forEach(([id, valor]) => {
+            const campo = document.getElementById(id);
+            if (campo && valor) campo.value = valor;
+        });
+
+        campoCPF.value = formatarCPF(campoCPF.value);
+        campoCPF.readOnly = true;
+    } catch (erro) {
+        console.error("Não foi possível carregar os dados do paciente cadastrado:", erro);
+        sessionStorage.removeItem("pacienteParaTriagem");
+    }
+}
 
 /* =================================
    MÁSCARA AUTOMÁTICA DO CPF
@@ -1023,6 +1057,7 @@ document.getElementById("triageForm").addEventListener("submit", async event => 
             body: JSON.stringify({
 
                 ...dados,
+                pacienteId: pacienteEmTriagem?.id || null,
                 temperatura,
                 sintoma: dados.sintomas,
                 risco
@@ -1040,12 +1075,13 @@ document.getElementById("triageForm").addEventListener("submit", async event => 
         }
 
         form.reset();
+        sessionStorage.removeItem("pacienteParaTriagem");
 
         mostrarMensagem(
             "Paciente registrado e enviado para o médico."
         );
 
-       window.location.href = "medico.html";
+        window.location.href = "medico.html";
 
     } catch (erro) {
 
@@ -1068,6 +1104,7 @@ document.getElementById("triageForm").addEventListener("submit", async event => 
    INICIALIZAÇÃO
 ================================= */
 
+preencherPacienteCadastrado();
 carregarPacientes();
 
 // Atualiza a lista a cada 5 segundos.
