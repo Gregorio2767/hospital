@@ -26,15 +26,23 @@
 
   <textarea id="obs" placeholder="Observações"></textarea>
 
-<button onclick="salvar()">Salvar consulta</button>
+  <button id="botaoSalvar" onclick="salvar()">Salvar consulta</button>
   <button onclick="vertv()">Ver TV</button>
+
+  <section id="desfecho" class="desfecho" hidden aria-live="polite">
+    <h3>Consulta salva. O que deseja fazer com o paciente?</h3>
+    <div class="acoes-desfecho">
+      <button id="botaoAlta" class="botao-alta" onclick="definirDesfecho('alta')">Dar alta</button>
+      <button id="botaoInternar" class="botao-internar" onclick="definirDesfecho('internado')">Internar</button>
+    </div>
+  </section>
 
 </div>
 
 <script>
 let triagensCarregadas = [];
 let triagemSelecionada = null;
-  
+
 // Carregar triagens dos pacientes
 async function carregar() {
   try {
@@ -56,6 +64,13 @@ async function carregar() {
 
       const titulo = document.createElement("h3");
       titulo.textContent = t.nome || "Paciente";
+
+      if (String(t.status || "").toLowerCase() === "internado") {
+        const status = document.createElement("p");
+        status.className = "status-internado";
+        status.textContent = "Paciente internado — permanece na área médica";
+        card.appendChild(status);
+      }
 
       const sintoma = document.createElement("p");
       sintoma.textContent = "Sintoma: " + (t.sintoma || "Não informado");
@@ -83,15 +98,7 @@ async function carregar() {
       botao.textContent = "Atender";
       botao.addEventListener("click", () => selecionar(index));
 
-      card.append(
-        titulo,
-        sintoma,
-        temperatura,
-        risco,
-        alergia,
-        observacao,
-        botao
-      );
+      card.append(titulo, sintoma, temperatura, risco, alergia, observacao, botao);
 
       div.appendChild(card);
     });
@@ -175,7 +182,12 @@ async function salvar() {
     return;
   }
 
- if (!triagemSelecionada || !triagemSelecionada.id) {
+  if (!triagemSelecionada || !triagemSelecionada.id) {
+    alert("Não foi possível identificar a triagem selecionada. Selecione o paciente novamente.");
+    return;
+  }
+
+  if (!medicacao) {
     alert("Selecione uma medicação.");
     return;
   }
@@ -200,16 +212,44 @@ async function salvar() {
       throw new Error(resultado.mensagem || "Não foi possível salvar a consulta.");
     }
 
-    alert(resultado.mensagem || "Consulta salva com sucesso!");
-
-    document.getElementById("diagnostico").value = "";
-    document.getElementById("medicacao").value = "";
-    document.getElementById("obs").value = "";
-    document.getElementById("paciente").value = "";
-   window.location.href = "index.html";
+    document.getElementById("botaoSalvar").disabled = true;
+    document.getElementById("desfecho").hidden = false;
+    document.getElementById("desfecho").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (erro) {
     console.error("Erro ao salvar consulta:", erro);
     alert(erro.message || "Erro ao salvar. Verifique o servidor.");
+  }
+}
+
+async function definirDesfecho(status) {
+  if (!triagemSelecionada || !triagemSelecionada.id) {
+    alert("Não foi possível identificar a triagem. Selecione o paciente novamente.");
+    return;
+  }
+
+  const botoes = [
+    document.getElementById("botaoAlta"),
+    document.getElementById("botaoInternar")
+  ];
+  botoes.forEach(botao => botao.disabled = true);
+
+  try {
+    const resposta = await fetch(`/triagens/${encodeURIComponent(triagemSelecionada.id)}/desfecho`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(resultado.mensagem || "Não foi possível atualizar o destino do paciente.");
+    }
+
+    window.location.href = "index.html";
+  } catch (erro) {
+    console.error("Erro ao atualizar destino do paciente:", erro);
+    alert(erro.message || "Erro ao atualizar o destino do paciente.");
+    botoes.forEach(botao => botao.disabled = false);
   }
 }
 
