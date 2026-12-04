@@ -208,7 +208,11 @@ app.post("/atendimento", (req, res) => {
     );
 
     if (pacienteExistente) {
-      return res.status(409).json({ mensagem: "CPF já cadastrado no sistema." });
+      return res.json({
+        sucesso: true,
+        mensagem: "Paciente já cadastrado. Prosseguindo para a triagem.",
+        paciente: pacienteExistente
+      });
     }
 
     const paciente = {
@@ -287,9 +291,9 @@ app.get("/triagens", (req, res) => {
   try {
     const db = readDB();
 
-    // Retorna triagens não finalizadas para a fila.
+    // Internados permanecem na área médica; altas e consultas encerradas saem da fila.
     const fila = db.triagens.filter(t =>
-      !["alta", "internado", "finalizado"].includes(
+      !["alta", "finalizado"].includes(
         String(t.status || "").toLowerCase()
       )
     ).sort((a, b) => {
@@ -310,6 +314,49 @@ app.get("/triagens", (req, res) => {
     res.status(500).json({
       mensagem: "Erro ao carregar as triagens."
     });
+  }
+});
+
+// DEFINE O DESTINO DO PACIENTE APÓS A CONSULTA.
+app.patch("/triagens/:id/desfecho", (req, res) => {
+  try {
+    const status = String(req.body.status || "").toLowerCase();
+    if (!["alta", "internado"].includes(status)) {
+      return res.status(400).json({
+        mensagem: "O destino deve ser alta ou internado."
+      });
+    }
+
+    const db = readDB();
+    const triagem = db.triagens.find(t =>
+      String(t.id) === String(req.params.id)
+    );
+
+    if (!triagem) {
+      return res.status(404).json({ mensagem: "Triagem não encontrada." });
+    }
+
+    triagem.status = status;
+    triagem.dataDesfecho = new Date().toISOString();
+
+    const paciente = db.pacientes.find(p =>
+      String(p.id) === String(triagem.pacienteId)
+    );
+    if (paciente) {
+      paciente.status = status;
+    }
+
+    writeDB(db);
+    res.json({
+      sucesso: true,
+      mensagem: status === "alta"
+        ? "Paciente recebeu alta."
+        : "Paciente internado e mantido na área médica.",
+      triagem
+    });
+  } catch (erro) {
+    console.error("Erro ao definir destino do paciente:", erro.message);
+    res.status(500).json({ mensagem: "Erro ao atualizar o destino do paciente." });
   }
 });
 
@@ -500,7 +547,7 @@ app.post("/consulta", (req, res) => {
       );
 
       if (triagem) {
-        triagem.status = "finalizado";
+        triagem.status = "aguardando_desfecho";
       }
     }
 
